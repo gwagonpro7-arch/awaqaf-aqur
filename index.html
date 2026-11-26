@@ -1,4 +1,85 @@
+/* ============ خانات الإسكان المضافة من المستخدمين ============ */
+let USER_HOUSING = [];
+try {
+  USER_HOUSING = JSON.parse(localStorage.getItem("bawaba-user-housing") || "[]");
+  if (!Array.isArray(USER_HOUSING)) USER_HOUSING = [];
+} catch (e) { USER_HOUSING = []; }
 
+let H_FORM = { open: false, photo: "" };
+
+function saveUserHousing() {
+  try { localStorage.setItem("bawaba-user-housing", JSON.stringify(USER_HOUSING)); } catch (e) {}
+}
+
+function housingFormHtml() {
+  return `
+  <section class="card frm" style="margin-bottom:18px">
+    <div class="card-title">
+      <h2>أنشئ خانتك في الإسكان</h2>
+      <button class="back" type="button" data-act="h-cancel">إلغاء</button>
+    </div>
+
+    <div class="ctl">
+      <label>صورة العقار أو الأرض</label>
+      <label class="drop" for="h_photo">
+        <img id="h_prev" class="mphoto" alt="معاينة الصورة" ${H_FORM.photo ? `src="${H_FORM.photo}"` : "hidden"}>
+        <span id="h_prevtxt" ${H_FORM.photo ? "hidden" : ""}>${svg("pin", 22)}<span>اضغط لاختيار صورة</span></span>
+      </label>
+      <input class="sr" id="h_photo" type="file" accept="image/*">
+    </div>
+
+    <div class="two">
+      <div class="ctl"><label for="h_title">عنوان الخانة *</label><input class="inp" id="h_title" maxlength="80" placeholder="مثال: أرض سكنية في المعبيلة"></div>
+      <div class="ctl"><label for="h_loc">الموقع *</label><input class="inp" id="h_loc" maxlength="80" placeholder="مثال: السيب، المعبيلة الجنوبية"></div>
+    </div>
+
+    <div class="two">
+      <div class="ctl"><label for="h_phone">رقم الواتساب *</label><input class="inp" id="h_phone" type="tel" dir="ltr" placeholder="91234567 أو 96891234567"></div>
+      <div class="ctl"><label for="h_dims">الأبعاد</label><input class="inp" id="h_dims" maxlength="50" placeholder="مثال: 25م × 24م"></div>
+    </div>
+
+    <div class="two">
+      <div class="ctl"><label for="h_area">المساحة (م²) *</label><input class="inp" id="h_area" type="number" min="1" step="any" placeholder="مثال: 600"></div>
+      <div class="ctl"><label for="h_rate">سعر المتر (ر.ع.) *</label><input class="inp" id="h_rate" type="number" min="0.1" step="any" placeholder="مثال: 45"></div>
+    </div>
+
+    <div class="err" id="h_err" role="alert"></div>
+    <div class="btns">
+      <button class="primary" type="button" data-act="h-save">حفظ الخانة</button>
+    </div>
+  </section>`;
+}
+
+function userHousingCardsHtml() {
+  if (!USER_HOUSING.length) return "";
+  return `
+  <section style="margin-top:22px">
+    <div class="card-title"><h2>خانات المستخدمين في الإسكان</h2></div>
+    <div class="grid g3">
+      ${USER_HOUSING.map(item => {
+        const total = (item.area * item.rate).toFixed(item.area * item.rate % 1 ? 1 : 0);
+        const waNum = /^\d{8}$/.test(item.phone) ? "968" + item.phone : item.phone;
+        const msg = `السلام عليكم، أستفسر عن "${item.title}" في ${item.loc}، المساحة ${fmt(item.area)} م²${item.dims ? "، الأبعاد " + item.dims : ""}، سعر المتر ${item.rate} ر.ع.`;
+        return `
+        <article class="item">
+          ${item.photo ? `<img class="mphoto" src="${item.photo}" alt="${esc(item.title)}" loading="lazy">` : ""}
+          <div class="row"><h3>${esc(item.title)}</h3><span class="pill info">${esc(item.loc)}</span></div>
+          <dl class="kv">
+            <dt>الأبعاد</dt><dd>${esc(item.dims || "غير محددة")}</dd>
+            <dt>المساحة</dt><dd>${fmt(item.area)} م²</dd>
+            <dt>سعر المتر</dt><dd>${fmt(item.rate)} ر.ع.</dd>
+            <dt>الإجمالي التقديري</dt><dd>${fmt(total)} ر.ع.</dd>
+          </dl>
+          <div class="row"><span class="phone">${phoneTxt(waNum)}</span></div>
+          <div class="btns">
+            ${waBtn(waNum, msg, "تواصل عبر واتساب")}
+            <button class="locbtn danger" type="button" data-act="h-del" data-id="${esc(item.id)}"><span>حذف</span></button>
+          </div>
+        </article>`;
+      }).join("")}
+    </div>
+  </section>`;
+}
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <style>
 #intro{position:fixed;inset:0;z-index:9999;background:var(--bg);background-image:linear-gradient(135deg,var(--bg-a) 0%,var(--bg) 45%,var(--bg-b) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s}
